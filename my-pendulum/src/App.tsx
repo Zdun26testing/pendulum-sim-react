@@ -3,24 +3,23 @@ import React, { useRef, useState, useEffect } from "react";
 export default function Pendulum() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Physical constants
+
   const [length, setLength] = useState(1); // meters
   const [angle, setAngle] = useState(Math.PI / 4);
   const [angularVelocity, setAngularVelocity] = useState(0);
   const [gravity, setGravity] = useState(9.81);
   const [damping, setDamping] = useState(0.02);
 
-  // Interaction
+
   const [isDragging, setIsDragging] = useState(false);
   const [paused, setPaused] = useState(false);
 
-  // Refs for physics state to avoid async issues
+
   const angleRef = useRef(angle);
   const angularVelocityRef = useRef(angularVelocity);
   angleRef.current = angle;
   angularVelocityRef.current = angularVelocity;
 
-  // Animation loop
   useEffect(() => {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext("2d")!;
@@ -30,14 +29,12 @@ export default function Pendulum() {
     const origin = { x: canvas.width / 2, y: 100 };
 
     const draw = () => {
-      // Clear and fill white background
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Physics update
       if (!paused && !isDragging) {
-        const dt = 0.016; // ~60 FPS
+        const dt = 0.016;
         const alpha = (-gravity / length) * Math.sin(angleRef.current) - damping * angularVelocityRef.current;
         angularVelocityRef.current += alpha * dt;
         angleRef.current += angularVelocityRef.current * dt;
@@ -46,11 +43,10 @@ export default function Pendulum() {
         setAngle(angleRef.current);
       }
 
-      // Compute bob position
+
       const x = origin.x + length * pxPerMeter * Math.sin(angleRef.current);
       const y = origin.y + length * pxPerMeter * Math.cos(angleRef.current);
 
-      // Draw rod
       ctx.beginPath();
       ctx.moveTo(origin.x, origin.y);
       ctx.lineTo(x, y);
@@ -58,7 +54,6 @@ export default function Pendulum() {
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Draw bob
       ctx.beginPath();
       ctx.arc(x, y, 20, 0, 2 * Math.PI);
       ctx.fillStyle = "red";
@@ -72,7 +67,6 @@ export default function Pendulum() {
     return () => cancelAnimationFrame(animationFrameId);
   }, [paused, isDragging, gravity, length, damping]);
 
-  // Mouse drag
   const handleMouseDown = () => setIsDragging(true);
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!isDragging) return;
@@ -95,7 +89,7 @@ export default function Pendulum() {
     angularVelocityRef.current = 0;
   };
 
-  // Derived physics
+
   const period = 2 * Math.PI * Math.sqrt(length / gravity);
   const energy =
     gravity * length * (1 - Math.cos(angle)) +
